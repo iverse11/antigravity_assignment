@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>고대 맛집 룰렛 - 고려대학교 주변 맛집 추천</title>
+  <!-- Google Fonts: Outfit & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="dark-mode">
+  <div class="app-container">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo-circle">
+          <span class="logo-emoji">🐅</span>
+        </div>
+        <div class="brand-text">
+          <h1 class="title-en font-outfit">KU ROULETTE</h1>
+          <p class="title-ko">고대 맛집 룰렛</p>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-tab="roulette">
+          <i data-lucide="compass"></i>
+          <span>메뉴 룰렛</span>
+        </button>
+        <button class="nav-btn" data-tab="favorites">
+          <i data-lucide="heart" class="heart-icon-nav"></i>
+          <span>찜한 맛집</span>
+          <span class="badge" id="favorites-count">0</span>
+        </button>
+        <button class="nav-btn" data-tab="all-restaurants">
+          <i data-lucide="layout-list"></i>
+          <span>전체 맛집</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="theme-toggle-container">
+          <button id="theme-toggle-btn" class="theme-toggle-btn" title="화면 테마 전환">
+            <i data-lucide="sun" class="sun-icon"></i>
+            <i data-lucide="moon" class="moon-icon"></i>
+            <span class="theme-text">라이트 모드</span>
+          </button>
+        </div>
+        <div class="credits">
+          <p>고려대학교 안암캠퍼스 주변</p>
+          <p class="school-spirit">지선(知善)과 맛선(味善)</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- TAB 1: ROULETTE -->
+      <section id="tab-roulette" class="tab-pane active">
+        <div class="section-header">
+          <h2>오늘 뭐 먹지? 맛집 룰렛 🐅</h2>
+          <p class="subtitle">선호하는 음식 조건과 가격대를 설정하고 룰렛을 돌려보세요!</p>
+        </div>
+
+        <div class="roulette-layout">
+          <!-- Filter Panel -->
+          <div class="card filter-panel">
+            <h3 class="card-title"><i data-lucide="sliders-horizontal"></i> 추천 필터 설정</h3>
+            
+            <div class="filter-group">
+              <label class="filter-label">음식 카테고리 (중복 선택 가능)</label>
+              <div class="checkbox-grid">
+                <label class="checkbox-container">
+                  <input type="checkbox" name="category" value="한식" checked>
+                  <span class="checkmark"></span>
+                  <span class="label-text">한식</span>
+                </label>
+                <label class="checkbox-container">
+                  <input type="checkbox" name="category" value="일식" checked>
+                  <span class="checkmark"></span>
+                  <span class="label-text">일식</span>
+                </label>
+                <label class="checkbox-container">
+                  <input type="checkbox" name="category" value="중식" checked>
+                  <span class="checkmark"></span>
+                  <span class="label-text">중식</span>
+                </label>
+                <label class="checkbox-container">
+                  <input type="checkbox" name="category" value="양식" checked>
+                  <span class="checkmark"></span>
+                  <span class="label-text">양식</span>
+                </label>
+                <label class="checkbox-container">
+                  <input type="checkbox" name="category" value="카페" checked>
+                  <span class="checkmark"></span>
+                  <span class="label-text">디저트/카페</span>
+                </label>
+                <label class="checkbox-container">
+                  <input type="checkbox" name="category" value="아시안/기타" checked>
+                  <span class="checkmark"></span>
+                  <span class="label-text">아시안/기타</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <div class="slider-header">
+                <label class="filter-label">최대 가격대 설정</label>
+                <span class="slider-value" id="price-slider-val">상관없음</span>
+              </div>
+              <input type="range" id="price-slider" min="5000" max="21000" step="1000" value="21000" class="custom-slider">
+              <div class="slider-labels">
+                <span>5,000원</span>
+                <span>10,000원</span>
+                <span>15,000원</span>
+                <span>20,000원+</span>
+              </div>
+            </div>
+
+            <div class="matching-info">
+              <i data-lucide="info"></i>
+              <span id="matching-count">조건에 맞는 맛집: 15개</span>
+            </div>
+          </div>
+
+          <!-- Roulette Play Area -->
+          <div class="card roulette-wheel-panel">
+            <div class="wheel-outer-container">
+              <!-- Wheel Pointer -->
+              <div class="wheel-pointer">
+                <i data-lucide="triangle" class="pointer-arrow"></i>
+              </div>
+              <!-- HTML5 Canvas for the Roulette Wheel -->
+              <div class="canvas-wrapper">
+                <canvas id="wheel-canvas" width="450" height="450"></canvas>
+              </div>
+              <!-- Center Button -->
+              <button id="spin-button" class="spin-btn">
+                <span>돌리기!</span>
+              </button>
+            </div>
+            
+            <div class="sound-control">
+              <label class="toggle-switch">
+                <input type="checkbox" id="sound-toggle" checked>
+                <span class="slider-round"></span>
+              </label>
+              <span class="sound-label"><i data-lucide="volume-2"></i> 효과음 켜기</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result Section (Modal-like card or smooth slide-down) -->
+        <div id="result-container" class="result-container hidden">
+          <div class="card result-card">
+            <div class="result-banner">
+              <span class="celebration-emoji">🎉</span>
+              <h3>오늘의 안암 맛집 추천!</h3>
+            </div>
+            
+            <div class="result-body">
+              <div class="result-main-info">
+                <div class="result-header-row">
+                  <h4 id="res-name">식당 이름</h4>
+                  <button id="res-like-btn" class="like-btn" title="찜하기">
+                    <i data-lucide="heart" class="heart-icon"></i>
+                  </button>
+                </div>
+                
+                <div class="result-badges">
+                  <span class="badge badge-category" id="res-category">한식</span>
+                  <span class="badge badge-price" id="res-price"><i data-lucide="won-sign"></i> 5,000원 ~ 10,000원</span>
+                  <span class="badge badge-time" id="res-time"><i data-lucide="footprints"></i> 안암역에서 도보 5분</span>
+                </div>
+
+                <div class="result-menu-box">
+                  <span class="menu-label">추천 메뉴</span>
+                  <strong class="menu-value" id="res-menu">참치김밥</strong>
+                </div>
+
+                <p class="result-desc" id="res-desc">식당 상세 설명이 들어갈 곳입니다.</p>
+              </div>
+
+              <!-- Reviews Section inside Result -->
+              <div class="result-reviews-section">
+                <h5><i data-lucide="message-square"></i> 호랑이들의 한 줄 리뷰</h5>
+                <div class="reviews-list-container" id="res-reviews-list">
+                  <!-- Reviews dynamically added -->
+                </div>
+
+                <!-- Add Review Form -->
+                <form id="add-review-form" class="add-review-form">
+                  <div class="form-inputs-row">
+                    <input type="text" id="review-author" placeholder="닉네임 (예: 정통대호랑이)" required maxlength="10">
+                    <div class="rating-input">
+                      <span>평점:</span>
+                      <select id="review-rating">
+                        <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+                        <option value="4">⭐⭐⭐⭐ (4)</option>
+                        <option value="3">⭐⭐⭐ (3)</option>
+                        <option value="2">⭐⭐ (2)</option>
+                        <option value="1">⭐ (1)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-comment-row">
+                    <input type="text" id="review-comment" placeholder="한 줄 리뷰를 입력해 주세요 (최대 40자)." required maxlength="40">
+                    <button type="submit" class="submit-review-btn">작성</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: FAVORITES (찜한 맛집) -->
+      <section id="tab-favorites" class="tab-pane">
+        <div class="section-header">
+          <h2>내가 찜한 안암 맛집 ❤️</h2>
+          <p class="subtitle">언제든 다시 꺼내볼 수 있도록 저장된 나만의 맛집 목록입니다.</p>
+        </div>
+
+        <div id="favorites-empty-view" class="empty-view">
+          <i data-lucide="heart" class="empty-icon text-muted"></i>
+          <h3>찜한 식당이 아직 없습니다.</h3>
+          <p>룰렛을 돌려 마음에 드는 식당에 하트를 눌러 찜해 보세요!</p>
+          <button class="btn btn-primary" onclick="switchTab('roulette')">룰렛 돌리러 가기</button>
+        </div>
+
+        <div id="favorites-grid" class="restaurants-grid">
+          <!-- Favorited cards dynamic -->
+        </div>
+      </section>
+
+      <!-- TAB 3: ALL RESTAURANTS (전체 맛집 리스트) -->
+      <section id="tab-all-restaurants" class="tab-pane">
+        <div class="section-header">
+          <h2>전체 안암 맛집 탐색 🔍</h2>
+          <p class="subtitle">고려대 주변의 등록된 모든 맛집을 카테고리별로 살펴보세요.</p>
+        </div>
+
+        <div class="search-filter-bar">
+          <div class="search-input-wrapper">
+            <i data-lucide="search" class="search-icon"></i>
+            <input type="text" id="search-input" placeholder="식당 이름 또는 대표 메뉴로 검색...">
+          </div>
+          <div class="quick-filters">
+            <button class="quick-filter-btn active" data-filter="전체">전체</button>
+            <button class="quick-filter-btn" data-filter="한식">한식</button>
+            <button class="quick-filter-btn" data-filter="일식">일식</button>
+            <button class="quick-filter-btn" data-filter="중식">중식</button>
+            <button class="quick-filter-btn" data-filter="양식">양식</button>
+            <button class="quick-filter-btn" data-filter="카페">카페</button>
+            <button class="quick-filter-btn" data-filter="아시안/기타">아시안/기타</button>
+          </div>
+        </div>
+
+        <div id="all-restaurants-grid" class="restaurants-grid">
+          <!-- All cards dynamic -->
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Audio elements for roulette wheel sounds -->
+  <!-- Synthesized Web Audio API will be used so we don't depend on external audio files which might fail to load! -->
+
+  <!-- Scripts -->
+  <script src="restaurants.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
